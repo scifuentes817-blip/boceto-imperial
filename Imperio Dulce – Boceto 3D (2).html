@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Imperio Dulce – Boceto 3D</title>
+<style>
+:root{--bg:#f3efe8;--ink:#2a2622;--chip:#fffdf8;--line:#cfc6b8;--acc:#b5483a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1b19;--ink:#efe9df;--chip:#2b2825;--line:#4a443d;--acc:#e0806f}}
+:root[data-theme="dark"]{--bg:#1d1b19;--ink:#efe9df;--chip:#2b2825;--line:#4a443d;--acc:#e0806f}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;overflow:hidden;touch-action:none}
+canvas{display:block;position:fixed;inset:0}
+h1{position:fixed;left:14px;top:calc(env(safe-area-inset-top,0px) + 10px);margin:0;font-size:18px;font-weight:600;letter-spacing:.2px}
+h1 small{display:block;font-size:12px;font-weight:400;opacity:.7}
+.l{font-size:10px;position:fixed;left:0;top:0;transform:translate(-50%,-50%);background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 4px;font-size:8px;white-space:nowrap;pointer-events:none}
+.l.n{border-color:var(--acc);color:var(--acc);font-weight:700}
+.b{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;gap:6px}
+.b button{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:13px Georgia,serif}
+.l.c{background:none;border:0;color:var(--acc);font-weight:700}
+.k{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);font-size:11px;color:var(--acc);max-width:50%}
+</style>
+</head>
+<body>
+<h1>Imperio Dulce<small>Boceto 3D con Anexos D y D.1 · arrastra para girar</small></h1>
+
+<div class="b"><button id="z1">+</button><button id="z2">−</button><button id="v2">2D</button><button id="wl">Muros</button><button id="lb">Rótulos</button><button id="cut">Techo</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const W=window,sc=new THREE.Scene(),ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(ren.domElement);
+const cam=new THREE.PerspectiveCamera(40,1,.1,100);
+sc.add(new THREE.AmbientLight(0xffffff,.55));sc.add(new THREE.HemisphereLight(0xffffff,0x8a8070,.45));
+const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(-8,16,10);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);Object.assign(dl.shadow.camera,{left:-12,right:12,top:12,bottom:-12,far:50});sc.add(dl);
+ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;const walls=[];const OX=5.42,OZ=7.52,WH=1.4;
+const edge=new THREE.LineBasicMaterial({color:0x3a342d,transparent:true,opacity:.35});
+function B(x,z,w,d,h,c,y=0,o){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:c===0xb8c0c8?.4:.8,metalness:c===0xb8c0c8?.3:0},o||{})));
+ m.position.set(x+w/2-OX,y+h/2,z+d/2-OZ);m.castShadow=m.receiveShadow=true;sc.add(m);if(!(o&&o.transparent)){const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),edge);e.position.copy(m.position);sc.add(e);if(c===0xf8f5ef&&h===1.4&&!y)walls.push([m,e])}return m}
+function C(x,z,r,h,c,y=0){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),new THREE.MeshLambertMaterial({color:c}));m.position.set(x-OX,y+h/2,z-OZ);sc.add(m)}
+const K=66,X0=75,Y0=183;
+function P(x,y,w,h,ht,c,y0=0,o){return B((x-X0)/K,(y-Y0)/K,w/K,h/K,ht,c,y0,o)}
+function Q(x,y,r,ht,c,y0=0){C((x-X0)/K,(y-Y0)/K,r/K,ht,c,y0)}
+function M(x,y,w,h,ht,c,y0){const m=new THREE.Mesh(new THREE.BoxGeometry(w/K,ht,h/K),new THREE.MeshBasicMaterial({color:c}));m.position.set((x-X0)/K-OX+w/K/2,y0+ht/2,(y-Y0)/K-OZ+h/K/2);sc.add(m)}
+function O(x,y,rx,ry,ht,c,y0=0){const m=new THREE.Mesh(new THREE.CylinderGeometry(1,1,ht,28),new THREE.MeshLambertMaterial({color:c}));
+ m.scale.set(rx/K,1,ry/K);m.position.set((x-X0)/K-OX,y0+ht/2,(y-Y0)/K-OZ);m.castShadow=true;sc.add(m)}
+function T(x,y,r,h){const px=(x-X0)/K-OX,pz=(y-Y0)/K-OZ;
+ const t=new THREE.Mesh(new THREE.CylinderGeometry(r/K,r/K,h,24),new THREE.MeshLambertMaterial({color:0xefe6d6}));t.position.set(px,h/2,pz);t.castShadow=true;sc.add(t);
+ const c=new THREE.Mesh(new THREE.ConeGeometry(r*1.3/K,1,24),new THREE.MeshLambertMaterial({color:0x7a4aa0}));c.position.set(px,h+.5,pz);c.castShadow=true;sc.add(c)}
+function S(x,y,r,c,y0){const m=new THREE.Mesh(new THREE.SphereGeometry(r/K,16,12),new THREE.MeshStandardMaterial({color:c,roughness:.9}));m.position.set((x-X0)/K-OX,y0,(y-Y0)/K-OZ);m.castShadow=true;sc.add(m)}
+function mk(k){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,256);
+ if(k=='wood'){for(let i=0;i<8;i++){const h=205+Math.random()*35|0;g.fillStyle=`rgb(${h},${h-10},${h-26})`;g.fillRect(0,i*32,256,31);g.fillStyle='rgba(60,40,20,.3)';g.fillRect(0,i*32+31,256,1);g.fillRect((i*83)%256,i*32,1,31)}}
+ else{g.strokeStyle='rgba(90,100,110,.5)';g.lineWidth=4;g.strokeRect(0,0,256,256)}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+const TX={tile:mk('tile'),wood:mk('wood')};
+function F(k,w,h,t){const x=TX[k].clone();x.needsUpdate=true;x.repeat.set(w/K/t,h/K/t);return{map:x}}
+function CH(x,y,up,c){P(x-5.5,y-5.5,11,11,.05,c,.42);P(x-5.5,up?y-8:y+5.5,11,2.5,.4,c,.47);Q(x,y,2.5,.42,0x5a4632)}
+const ss=0xb8c0c8,wc=0xf8f5ef,RED=0xb5483a;
+// terreno y pisos
+B(-20,-20,40,40,.1,0xa9b39c,-.16);
+P(75,183,715,992,.05,0xe9e4da,-.05);
+P(165,198,613,592,.04,0xd3dfea,0,F("tile",613,592,.45));
+P(568,198,210,142,.05,0xf6d9c8,0,F("tile",210,142,.45));P(625,340,153,245,.05,0xf6d9c8,0,F("tile",153,245,.45));
+P(85,190,150,100,.05,0xe3d9d9);P(85,295,80,90,.05,0xe3dcf0);P(85,393,80,32,.05,0xe8e1c8);P(-45,200,120,185,.05,0xe3dcf0,0,F("tile",120,185,.3));
+P(85,585,80,110,.05,0xd5e8cc);P(80,700,105,90,.06,0xcfe3c6);
+P(75,790,715,385,.04,0xe8c58f,0,F("wood",715,385,1.2));
+P(87,800,98,260,.06,0xd3ecef,0,F("tile",98,260,.3));                               // baños clientes
+P(730,650,48,95,.06,0xe6e0cf);                               // limpieza
+// muros exteriores
+P(75,183,100,15,WH,wc);P(215,183,575,15,WH,wc);
+P(75,183,12,112,WH,wc);P(75,385,12,405,WH,wc);P(75,790,12,385,WH,wc);
+P(778,183,12,992,WH,wc);
+P(75,1163,470,12,WH,wc);P(710,1163,80,12,WH,wc);
+for(let x=80;x<540;x+=38)P(x,1161,22,16,.28,wc,WH);          // almenas
+for(let x=712;x<785;x+=38)P(x,1161,22,16,.28,wc,WH);
+T(78,1172,38,2.3);T(787,1172,38,2.3);                        // torres
+P(140,1160,60,18,.8,0xbfe0ea,.45,{transparent:true,opacity:.55});P(260,1160,60,18,.8,0xbfe0ea,.45,{transparent:true,opacity:.55});P(360,1160,60,18,.8,0xbfe0ea,.45,{transparent:true,opacity:.55});P(440,1160,60,18,.8,0xbfe0ea,.45,{transparent:true,opacity:.55});
+// partición cocina/comedor
+P(75,784,140,10,WH,wc);P(285,784,380,10,WH,wc);P(735,784,55,10,WH,wc);
+// interiores
+P(235,190,10,105,WH,wc);P(85,290,85,8,WH,wc);P(205,290,40,8,WH,wc);
+P(165,295,8,40,WH,wc);P(-45,385,210,8,WH,wc);P(-45,192,120,8,WH,wc);P(-45,192,12,128,WH,wc);P(-45,370,12,23,WH,wc);P(-45,272,60,8,WH,wc);P(45,200,8,80,WH,wc);
+P(80,696,30,8,WH,wc);P(150,696,40,8,WH,wc);
+P(185,704,8,26,WH,wc);P(185,780,8,10,WH,wc);
+P(185,730,8,50,1.1,0xbfe0ea,.3,{transparent:true,opacity:.5});
+// baños clientes
+P(185,800,8,40,WH,wc);P(185,880,8,105,WH,wc);P(185,1025,8,35,WH,wc);P(87,925,98,8,WH,wc);P(87,1052,98,8,WH,wc);
+[[815,860],[945,1000]].forEach(r=>{P(95,r[0],24,28,.45,0xffffff);P(150,r[0]-3,30,18,.85,ss);P(95,r[1],36,24,.9,0xe8c872)});
+// baño personal
+P(-35,208,22,28,.45,0xffffff);P(15,208,24,14,.85,ss);P(-30,369,100,16,1.8,0x6b84a8);P(0,330,60,14,.45,0x8a6a4a);
+// puerta personal (nueva)
+P(-47,322,6,46,1.2,RED,0,{transparent:true,opacity:.85});
+// desechos clasificados
+P(95,215,35,35,.7,0x5a8a50);P(140,215,35,35,.7,0x4a7fb0);P(185,215,35,35,.7,0x7a7a7a);
+// cocina
+P(240,198,145,64,.9,ss);P(392,198,168,64,.9,ss);
+P(572,200,95,70,1.1,0x8a7a6a);P(675,200,95,70,1.1,0x8a7a6a);
+P(712,342,66,98,.95,0xd9d2c8);P(728,440,50,145,.9,0xe6c9a0);P(745,600,33,40,.9,ss);
+P(90,430,70,70,1.9,0xcfd8e0);P(90,505,70,75,1.9,0xa9c7e6);    // refri / congelación
+P(88,585,38,110,1.2,0xcfe3d8);P(90,397,70,28,1.5,0xe8c872);
+P(288,440,280,95,.9,ss);
+for(const [x,y] of [[525,462],[552,462],[525,500],[552,500]])Q(x,y,10,.05,0x333,.9);
+P(500,436,72,104,.12,RED,2.1,{transparent:true,opacity:.7});  // campana
+P(290,318,55,54,.35,0x7a8088);
+Q(370,337,12,.03,0x222,.04);Q(368,575,12,.03,0x222,.04);      // sumideros
+P(343,645,297,50,.9,ss);P(312,765,328,25,1.5,0xd8c8a8);
+P(730,648,48,6,WH,wc);P(730,745,48,6,WH,wc);P(730,648,6,22,WH,wc);P(730,720,6,25,WH,wc);
+P(758,656,16,84,1.7,0x9aa4ad);Q(745,730,6,.3,0x4a7fb0);Q(742,662,2,1.4,0x8a6a4a);Q(748,662,2,1.4,0xb5483a);                  // cuarto de limpieza
+Q(562,278,8,.6,0xd03030);                                     // extintor junto a hornos
+P(90,708,35,30,.75,0x8a6a4a);P(95,742,25,25,.45,0x555);
+// detalles de cocina
+[580,683].forEach(x=>{P(x,268,80,4,.55,0x24262a,.3);P(x+5,265,70,2.5,.04,0xd0d0d0,.8)});
+P(250,208,55,44,.03,0x5c6670,.88);P(315,208,55,44,.03,0x5c6670,.88);Q(308,225,3,.3,0xd0d0d0,.9);
+Q(525,500,15,.2,0xa6adb4,.9);Q(552,462,13,.15,0xa6adb4,.9);
+Q(745,390,16,.25,0xc9ced3,.95);P(735,378,24,10,.35,0xd0402f,1.15);
+P(160,466,3,3,.7,0x777777,.6);P(160,543,3,3,.7,0x777777,.6);
+// comedor
+P(323,803,202,27,1.0,0xd8c8a8);
+P(553,825,95,45,1.0,0xd8c8a8);P(545,815,8,65,1.0,wc);
+P(545,935,8,228,1.0,wc);P(548,945,47,85,1.1,0xbfe0ea,0,{transparent:true,opacity:.7});
+P(735,860,45,60,.5,0xc9b99c);P(730,935,48,65,.95,0xa8744a);   // sofá y barra de café
+P(615,1130,45,10,1.5,0x8a6a4a);                               // percheros
+[[757,845],[757,1148]].forEach(p=>{Q(p[0],p[1],13,.3,0x8a5a3a);S(p[0],p[1],22,0x4f8f4a,.62);S(p[0]+6,p[1]-4,14,0x66a85a,.85)});
+[[270,890],[455,890],[270,1055],[455,1055]].forEach(t=>{O(t[0],t[1],46,24,.05,0xc99a66,.72);Q(t[0],t[1],7,.72,0x5a4632);
+ for(let i=-1;i<=1;i++){CH(t[0]+i*27,t[1]-35,1,0x9a7a52);CH(t[0]+i*27,t[1]+35,0,0x9a7a52)}});
+P(550,1163,160,12,.05,0x6aa86a);
+P(200,805,24,10,.4,0x2f9a4a,.9);                              // botiquín
+// exterior: generador, cisterna
+P(300,135,90,45,.9,0xe0b43a);Q(835,350,28,1.2,0x7fa8c9);
+// señalética y luces de emergencia
+M(-53,322,4,40,.28,0x1fa84a,1.2);M(180,179,30,4,.28,0x1fa84a,1.2);M(560,1173,150,4,.4,0x7a4aa0,1.1);
+[[260,205],[765,650],[300,788],[100,790],[600,1158]].forEach(p=>M(p[0],p[1],10,10,.12,0xffe680,1.25));
+// etiquetas [texto,x,y,altura,nuevo]
+const L=[["Oficina del Chef",130,745,1.4,1],["Vestidor ampliado",20,335,1.5,1],["Baño personal",0,236,1.1,1],["Entrada personal · salida emergencia",-48,345,1.7,1],
+["Desechos clasificados",160,260,1.2,1],["Proveedores · salida",195,172,1.5,1],["Despensa PEPS",125,412,1.8],["Refrigeración",125,470,2.2],["Congelación",125,545,2.2,1],
+["Cristalería",105,640,1.5],["Lavado de vajilla",312,230,1.1],["Enfriamiento",475,230,1.1],["Hornos",670,235,1.3],["Extintor",562,292,.9,1],
+["Mezcladora",745,390,1.1],["Decoración",752,510,1.1],["Trampa de grasa",318,345,.6,1],["Mesón de trabajo",420,487,1.2],["Campana",536,488,2.3,1],
+["Montaje / despacho",490,670,1.2],["Lavamanos",762,620,1.1],["Limpieza y utilería",754,700,1.9,1],["Baño damas",135,860,1.2,1],["Baño varones",135,990,1.2,1],
+["Comedor",362,972,.8],["Caja y reservas",600,848,1.2],["Vitrina de postres",572,990,1.2],["Barra de café",754,985,1.2,1],["Percheros",638,1145,1.6,1],
+["Aforo · horarios · ECU 911",628,1182,1.6,1],["Botiquín",212,820,1,1],["Generador",345,125,.9,1],["Cisterna",835,320,1.4,1]];
+const labs=L.map(a=>{const d=document.createElement('div');d.className='l'+(a[4]?' n':'');d.textContent=a[0];document.body.appendChild(d);return{d,p:new THREE.Vector3((a[1]-X0)/K-OX,a[3],(a[2]-Y0)/K-OZ)}});
+const ac=new THREE.OrthographicCamera(-1,1,1,-1,.1,100);ac.up.set(0,0,-1);let two=0,cx=-.39,cz=-.44;
+v2.onclick=()=>{two=!two;v2.textContent=two?'3D':'2D';cx=-.39;cz=-.44};
+[["2.50",312,168],["2.50",472,168],["3.00",672,168],["5.50",320,1190],["1.50",628,1190],["1.50",750,1190],["2.50",810,270],["1.40",810,390],["2.85",810,512],["3.30",810,620]].forEach(a=>{const d=document.createElement('div');d.className='l c';d.textContent=a[0]+' m';document.body.appendChild(d);labs.push({d,c:1,p:new THREE.Vector3((a[1]-X0)/K-OX,.3,(a[2]-Y0)/K-OZ)})});
+let full=0;wl.onclick=()=>{full=!full;const k=full?2.6/1.4:1;walls.forEach(([m,e])=>[m,e].forEach(o=>{o.scale.y=k;o.position.y=.7*k}))};
+lb.onclick=()=>labs.forEach(l=>l.d.hidden=!l.d.hidden);
+// orbit
+let th=0,ph=.9,R=29;
+function rs(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R=innerWidth<innerHeight?31:23}
+addEventListener('resize',rs);rs();
+let drag=null,pd={};
+const cv=ren.domElement;
+cv.addEventListener('pointerdown',e=>{pd[e.pointerId]=e;drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;if(two){const s=2*Math.max(8.8,7.4/(innerWidth/innerHeight))*(R/(innerWidth<innerHeight?31:23))/innerHeight;cx-=(e.clientX-drag.x)*s;cz-=(e.clientY-drag.y)*s;drag={x:e.clientX,y:e.clientY};return}th-=(e.clientX-drag.x)*.008;ph=Math.min(1.45,Math.max(.25,ph-(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{R=Math.min(40,Math.max(8,R+e.deltaY*.01))});
+z1.onclick=()=>R=Math.max(8,R-3);z2.onclick=()=>R=Math.min(40,R+3);
+let roof=null;
+cut.onclick=()=>{if(roof){sc.remove(roof);roof=null}else{roof=new THREE.Mesh(new THREE.BoxGeometry(10.83,.1,15.03),new THREE.MeshLambertMaterial({color:0xd0c8bc,transparent:true,opacity:.9}));roof.position.set(0,WH+.9,0);const ar=new THREE.Mesh(new THREE.BoxGeometry(1.82,.1,3.05),roof.material);ar.position.set(-6.33,0,-5.87);roof.add(ar);sc.add(roof)}};
+function loop(){
+ let cm=cam;if(two){const a=innerWidth/innerHeight,hh=Math.max(8.8,7.4/a)*(R/(innerWidth<innerHeight?31:23));Object.assign(ac,{left:-hh*a,right:hh*a,top:hh,bottom:-hh});ac.updateProjectionMatrix();ac.position.set(cx,40,cz);ac.lookAt(cx,0,cz);cm=ac}else{cam.position.set(R*Math.sin(ph)*Math.sin(th),R*Math.cos(ph),R*Math.sin(ph)*Math.cos(th));cam.lookAt(0,0,0)}
+ ren.render(sc,cm);
+ labs.forEach(l=>{l.d.style.display=(l.c&&!two)?'none':'';const v=l.p.clone().project(cm);l.d.style.transform=`translate(${(v.x*.5+.5)*innerWidth}px,${(-v.y*.5+.5)*innerHeight}px) translate(-50%,-50%)`});
+ requestAnimationFrame(loop)}
+loop();
+</script>
+</body>
+</html>
